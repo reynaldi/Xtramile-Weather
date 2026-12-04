@@ -1,0 +1,31 @@
+@Xtramile.API_HostAddress = http://localhost:5106
+
+### All countries
+GET {{Xtramile.API_HostAddress}}/api/countries
+Accept: application/json
+
+### Cities for a country
+GET {{Xtramile.API_HostAddress}}/api/countries/ID/cities
+Accept: application/json
+
+### Current weather for a city
+GET {{Xtramile.API_HostAddress}}/api/weather/Jakarta?countryCode=ID
+Accept: application/json
+
+### Create a weather note
+POST {{Xtramile.API_HostAddress}}/api/weather/notes
+Content-Type: application/json
+
+{
+  "countryCode": "ID",
+  "cityName": "Jakarta",
+  "content": "Great weather for a walk."
+}
+
+### Read one note (replace the id with the value returned above)
+GET {{Xtramile.API_HostAddress}}/api/weather/notes/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+### List notes for a city
+GET {{Xtramile.API_HostAddress}}/api/weather/notes?cityName=Jakarta&countryCode=ID
+Accept: application/json

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Xtramile.API/Xtramile.API.csproj" />
+    <Project Path="src/Xtramile.Application/Xtramile.Application.csproj" />
+    <Project Path="src/Xtramile.Domain/Xtramile.Domain.csproj" />
+    <Project Path="src/Xtramile.Infrastructure/Xtramile.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Xtramile.Tests/Xtramile.Tests.csproj" />
+  </Folder>
+</Solution>
