@@ -53,7 +53,7 @@ humidity; see [ADR 0003](docs/adr/0003-computed-dew-point.md).
 - .NET SDK 11.0.100 or later
 - Node.js 20.19 or later for the client in `client/`
 - No external database server; SQLite is embedded
-- No OpenWeatherMap key needed in Development (a deterministic stub is used)
+- A key is only needed for the real OpenWeatherMap provider; the deterministic stub needs none
 
 ## Setup
 
@@ -70,30 +70,62 @@ cd ..
 
 ## Run
 
+The application has two processes: the API and the Vite dev server. Run them in two terminals
+from the repository root.
+
+### 1. Start the API
+
 ```powershell
-dotnet run --project src/Xtramile.API
+dotnet run --project src/Xtramile.API --launch-profile http
 ```
 
-The `http` launch profile listens on `http://localhost:5106`.
+The API listens on `http://localhost:5106`.
 
 - Scalar API reference: `http://localhost:5106/scalar/v1`
 - OpenAPI document: `http://localhost:5106/openapi/v1.json`
-- Health of the seed: `GET http://localhost:5106/api/countries` (16 countries)
+- Seed check: `GET http://localhost:5106/api/countries` (16 countries)
 
-Start the client in a second terminal:
+### 2. Start the frontend
+
+In a second terminal:
 
 ```powershell
 cd client
+npm install   # first run only
 npm run dev
 ```
 
-It serves <http://localhost:5173> and proxies `/api` to `http://localhost:5106`, so the API needs
-no CORS policy. See [`client/README.md`](client/README.md) for the client's own scripts and design
-notes.
+Open <http://localhost:5173>. Selecting a country, then a city, loads the weather; the note form
+saves against the selected city.
 
-In Development, `Weather:Provider` defaults to `Stub`, so every weather request works offline
-with deterministic per-city values. The SQLite database (`xtramile.db`) is created and migrated on
-startup in Development only.
+The dev server proxies `/api` to `http://localhost:5106`, so the browser only talks to port 5173
+and the API needs no CORS policy. If the API runs on another port, change the proxy target in
+`client/vite.config.ts` or set `VITE_API_BASE_URL` in `client/.env.local`.
+
+Production build:
+
+```powershell
+cd client
+npm run build    # emits client/dist/
+npm run preview  # serves the built files locally
+```
+
+Full client documentation — scripts, configuration, architecture, and design decisions — is in
+[`client/README.md`](client/README.md).
+
+### If something does not work
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Page says "Cannot reach the API…" | The API is not running or is on another port | Start step 1; confirm `http://localhost:5106/api/countries` responds in a browser |
+| `npm run dev` fails on a fresh clone | Dependencies are not installed | `cd client; npm install` |
+| `Port 5173 is in use` | Another dev server is running | Stop it, or run `npm run dev -- --port 5174` |
+| Weather returns 502/504 | `Weather:Provider` is `OpenWeather` without a working key | Set a key (below) or switch to the stub with `$env:Weather__Provider = "Stub"` |
+| Theme choice seems stuck | The toggle remembers your choice | Use the sun/moon button; the value is stored in `localStorage` |
+
+`Weather:Provider` selects the weather source. When unset it defaults to `OpenWeather`; set it to
+`Stub` for deterministic, offline per-city values. The SQLite database (`xtramile.db`) is created
+and migrated on startup in Development only.
 
 ### Use the real OpenWeatherMap API
 
