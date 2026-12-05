@@ -1,8 +1,9 @@
 # Xtramile Weather API
 
-A production-shaped ASP.NET Core Web API for browsing countries and cities, reading current
-weather for a city, and attaching notes to it. The solution follows Onion Architecture with CQRS
-through MediatR, EF Core persistence on SQLite, and an offline test suite.
+A production-shaped ASP.NET Core Web API and a lightweight React client for browsing countries and
+cities, reading current weather for a city, and attaching notes to it. The backend follows Onion
+Architecture with CQRS through MediatR, EF Core persistence on SQLite, and an offline test suite;
+the client lives in `client/`. Both test suites run offline.
 
 ## Architecture
 
@@ -21,6 +22,7 @@ Xtramile.API  ->  Xtramile.Infrastructure  ->  Xtramile.Application  ->  Xtramil
 | `Xtramile.Infrastructure` | `AppDbContext`, EF Core configurations and migrations, catalog seed, repository implementations, OpenWeather HTTP adapter, deterministic stub adapter, DI registration. |
 | `Xtramile.API` | Thin controllers, ProblemDetails exception handling, DI composition, OpenAPI/Scalar. No business logic. |
 | `Xtramile.Tests` | Domain, handler, validator, persistence, architecture, and API integration tests. |
+| `client/` | React + TypeScript + Vite client: TanStack Query, hand-written CSS with design tokens, Vitest tests. Talks to the API through a development proxy. |
 
 Read the design decisions in [`docs/adr`](docs/adr) and the vocabulary in [`GLOSSARY.md`](GLOSSARY.md).
 
@@ -49,6 +51,7 @@ humidity; see [ADR 0003](docs/adr/0003-computed-dew-point.md).
 ## Requirements
 
 - .NET SDK 11.0.100 or later
+- Node.js 20.19 or later for the client in `client/`
 - No external database server; SQLite is embedded
 - No OpenWeatherMap key needed in Development (a deterministic stub is used)
 
@@ -59,6 +62,10 @@ dotnet tool restore
 dotnet restore
 dotnet build
 dotnet test
+
+cd client
+npm install
+cd ..
 ```
 
 ## Run
@@ -72,6 +79,17 @@ The `http` launch profile listens on `http://localhost:5106`.
 - Scalar API reference: `http://localhost:5106/scalar/v1`
 - OpenAPI document: `http://localhost:5106/openapi/v1.json`
 - Health of the seed: `GET http://localhost:5106/api/countries` (16 countries)
+
+Start the client in a second terminal:
+
+```powershell
+cd client
+npm run dev
+```
+
+It serves <http://localhost:5173> and proxies `/api` to `http://localhost:5106`, so the API needs
+no CORS policy. See [`client/README.md`](client/README.md) for the client's own scripts and design
+notes.
 
 In Development, `Weather:Provider` defaults to `Stub`, so every weather request works offline
 with deterministic per-city values. The SQLite database (`xtramile.db`) is created and migrated on
@@ -182,7 +200,7 @@ The suite runs fully offline and never calls OpenWeatherMap.
 dotnet test
 ```
 
-73 tests cover:
+73 backend tests cover:
 
 - **Domain**: Fahrenheit/Celsius edge cases (freezing, boiling, −40°, absolute zero), dew point at
   0%/100% humidity and negative temperatures, wind conversion and 16-point compass, note
@@ -196,6 +214,17 @@ dotnet test
 - **Architecture**: Domain stays framework-free; Application never references EF Core, ASP.NET,
   or Infrastructure; API does not reference EF Core directly.
 
+The client adds 20 offline tests (Vitest + Testing Library):
+
+```powershell
+cd client
+npm test
+```
+
+They cover unit formatting edge cases (freezing, boiling, negative and negative-zero values), the
+ProblemDetails-to-copy mapping, note form trimming and disabled state, the country/city cascade,
+and every required weather metric in both units.
+
 ## Developer tooling
 
 - `Xtramile.slnx` solution with all five projects.
@@ -203,21 +232,34 @@ dotnet test
   (`Directory.Build.props`).
 - `.editorconfig`, `.http` request collection, Scalar/OpenAPI.
 - Local `dotnet-ef` tool manifest (`.config/dotnet-tools.json`).
+- Client: Vite, strict TypeScript, ESLint 10 flat config, Prettier, Vitest, a dev proxy, and
+  `client/.gitignore`.
 - No Docker or CI by design; both can be added without changing the application.
 
 ## AI assistant configuration
 
 - [`AGENTS.md`](AGENTS.md) is the canonical project instruction file: layer boundaries, CQRS
-  conventions, naming, test rules, and commands.
+  conventions, frontend rules, naming, test rules, and commands.
 - [`CLAUDE.md`](CLAUDE.md) imports `AGENTS.md` with `@AGENTS.md`, so Claude Code and other agents
   see the same rules without duplicated prose.
 
-## Frontend status
+## Frontend
 
-The assignment's final deliverable also mentions a lightweight front-end client. It is
-intentionally **not in this repository yet**; the API contract is stable and a separate SPA pass
-will add `client/` plus a development CORS policy. The backend and tests in this repository are
-complete on their own.
+The client in [`client/`](client/README.md) implements the assignment's UI workflow:
+
+1. Load countries into the country dropdown.
+2. Selecting a country loads its cities into the city dropdown.
+3. Selecting a city queries the weather and renders location, UTC/local time, sky, both
+   temperatures, feels-like, dew point, humidity, wind (speed and compass), visibility, and
+   pressure.
+4. A note form dispatches the POST command and shows inline feedback; the city's notes are
+   re-read from the API after a successful save.
+
+Design in brief: React 19 + TypeScript + Vite, TanStack Query for server state, hand-written CSS
+with a token layer and `data-theme`/`data-sky` attributes, no UI kit, no web fonts, and no
+third-party requests. The selection is mirrored into `?country=&city=` so reloads and shared links
+work without a router. Development uses a Vite proxy instead of a CORS policy, so the API remains
+single-origin. See `client/README.md` for the full rationale and the contrast measurements.
 
 ## Design notes
 
@@ -229,3 +271,6 @@ complete on their own.
   ([ADR 0003](docs/adr/0003-computed-dew-point.md)).
 - **SQLite over EF InMemory** — real FKs, indexes, and migrations in tests.
 - **No auth/rate limiting** — out of scope; notes are global.
+- **Frontend talks through a proxy** — keeps the API free of CORS configuration in development.
+- **Client styles are token-driven** — one palette, one spacing scale, light/dark from the same
+  tokens; sky gradients are accessibility-checked rather than decorative-only.

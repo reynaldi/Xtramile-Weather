@@ -1,0 +1,88 @@
+:root {
+  color-scheme: light;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-display: clamp(3.25rem, 11vw, 6rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  --border-width: 1px;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 6%), 0 12px 32px -16px rgb(15 23 42 / 18%);
+  --shadow-raised: 0 2px 4px rgb(15 23 42 / 8%), 0 24px 48px -24px rgb(15 23 42 / 24%);
+  --transition: 160ms ease;
+
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-faint: #64748b;
+  --accent: #0369a1;
+  --accent-strong: #075985;
+  --accent-soft: rgb(3 105 161 / 18%);
+  --on-accent: #ffffff;
+  --success: #15803d;
+  --danger: #b91c1c;
+  --danger-soft: rgb(185 28 28 / 8%);
+
+  --hero-text: #f8fafc;
+  --hero-scrim: rgb(2 6 23 / 25%);
+  --hero-clear-from: #0284c7;
+  --hero-clear-to: #0c4a6e;
+  --hero-clouds-from: #64748b;
+  --hero-clouds-to: #334155;
+  --hero-rain-from: #475569;
+  --hero-rain-to: #1e293b;
+  --hero-snow-from: #7c8ba1;
+  --hero-snow-to: #475569;
+  --hero-storm-from: #4338ca;
+  --hero-storm-to: #1e1b4b;
+  --hero-mist-from: #7c8ba1;
+  --hero-mist-to: #52606d;
+  --hero-default-from: #1d4ed8;
+  --hero-default-to: #0f172a;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0b1220;
+  --surface: #111a2b;
+  --surface-muted: #162134;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --text: #e6edf6;
+  --text-muted: #94a3b8;
+  --text-faint: #7c8ba1;
+  --accent: #38bdf8;
+  --accent-strong: #7dd3fc;
+  --accent-soft: rgb(56 189 248 / 22%);
+  --on-accent: #04121f;
+  --success: #4ade80;
+  --danger: #f87171;
+  --danger-soft: rgb(248 113 113 / 12%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 40%), 0 12px 32px -16px rgb(0 0 0 / 50%);
+  --shadow-raised: 0 2px 4px rgb(0 0 0 / 40%), 0 24px 48px -24px rgb(0 0 0 / 60%);
+}
